@@ -1,125 +1,86 @@
 # Sound Patch
 
-Sound Patch 是一款面向 Windows 的桌面音频跳线与处理工具，基于 Tauri 2、Rust 和 Vue 3 构建。它把声卡输入、输出、虚拟声卡与内置音频插件连接成可视化链路，让你像操作模块化跳线台一样自由编排系统声音，同时提供录音轨编辑、Mix 方案切换、AI 音频助手和本地 HTTP API。
+面向 Windows 的桌面音频跳线与处理工具，基于 Tauri 2、Rust 和 Vue 3。把声卡、虚拟声卡和内置插件连成可视化链路，像操作模块化跳线台一样编排系统声音。
 
-## 功能特性
+## 软件特色
 
-- **可视化音频跳线**：从左侧声卡菜单拖入节点，在节点端子之间拉线即可建立路由；支持增益、静音、节点重命名、画布平移缩放与自动整理布局。
-- **实时音频处理插件**：内置音量控制、RNNoise 降噪、Freeverb 混响、三段参数均衡器与压缩器，可串联在任意路由中。
-- **双音轨录音与编辑**：
-  - 录音轨与通用轨独立录制，支持接入「录音机」端子后一键录音；
-  - 渐进波形时间轴、点击定位、时间线缩放与播放；
-  - 按轨道切分、删除分段、撤销 / 重做与轨道锁定；
-  - 音频段可单独添加并编辑效果（EQ 折叠卡片，双击展开完整均衡器弹窗）；
-  - 支持导出录音 WAV、混合 WAV，以及导出通用轨。
-- **Mix 方案**：把当前路由、插件与布局保存为不同 Mix 标签页，一键切换，支持重命名、另存为与删除。
-- **场景快照**：自动保存场景快照，误操作后可恢复到之前的状态。
-- **AI 音频助手**：在应用内配置兼容 OpenAI 接口的模型，基于当前音频链路回答问题、调整路由与插件参数，并支持录音分析建议。
-- **本地 HTTP API 与 CLI**：应用在 `127.0.0.1:17650` 提供本地 REST API，附带命令行工具 `sp`（支持 JSON 输出与 MCP 模式），方便脚本化控制与接入 AI 客户端。
-- **系统音频控制**：查看与切换默认音频设备、调节系统音量与静音状态。
-- **自动更新**：通过 GitHub Releases 检查、下载并安装新版本。
+- **可视化跳线**：拖入声卡/插件节点，在端子间拉线建立路由；支持增益、静音、重命名、画布缩放与自动布局。
+- **实时音频插件**：音量、RNNoise 降噪、Freeverb 混响、三段 EQ（双击打开完整均衡器）、压缩器，可串联在路由中。
+- **系统音频深度整合**：
+  - 显示设备当前采样率/位深，两端采样率不一致时提示并自动重采样；
+  - 支持播放回采（Loopback），以及绕过 Windows 共享混音器的低延迟独占输出/输入（失败自动回退共享模式，独占输出的声卡自动隐藏其回采端口）；
+  - 切换系统默认设备、调节系统音量与静音，一键打开 VB-CABLE 或 Windows 设备面板。
+- **双音轨录音与编辑**：录音轨/通用轨独立录制，渐进波形、切分/删除分段、撤销重做、片段级效果，支持导出 WAV。
+- **Mix 方案与场景快照**：保存/切换多套路由、插件与布局方案，误操作可恢复快照。
+- **AI 音频助手**：兼容 OpenAI 接口的模型可读取并调整实时路由与插件；支持语音音色分析并推荐 EQ/混响参数。
+- **本地 HTTP API 与 CLI**：`127.0.0.1:17650` 提供 REST API，附带 `sp` 命令行（支持 JSON 输出与 MCP 模式）。
+- **托盘常驻**：关闭窗口最小化到系统托盘，音频路由在后台继续运行；左键托盘恢复窗口，右键菜单退出。
+- **自动更新与开机自启**：通过 GitHub Releases 检查并安装签名更新，可设置登录后自动启动。
 
-## 系统要求
+## 安装方式
+
+### 系统要求
 
 - Windows 10 / 11（64 位）
 - WebView2 Runtime（Windows 11 通常已预装）
-- 如需使用虚拟声卡路由，请先安装 [VB-CABLE](https://vb-audio.com/Cable/)
 
-## 下载与安装
+### 安装 Sound Patch
 
-前往 [Releases](https://github.com/metoomao/sound-patch/releases) 下载最新版本的安装包 `Sound Patch_x.y.z_x64-setup.exe`，双击安装即可（默认安装到当前用户目录，无需管理员权限）。
+前往 [Releases](https://github.com/metoomao/sound-patch/releases) 下载最新版 `Sound.Patch_x.y.z_x64-setup.exe`，双击安装。默认安装到当前用户目录，无需管理员权限；安装后可通过应用内「检查更新」升级。
 
-## 自动更新
+### 安装依赖：VB-CABLE 虚拟声卡
 
-应用通过 GitHub Releases 实现自动更新：
+虚拟声卡路由需要先安装 VB-CABLE（第三方驱动，由 VB-Audio 提供）：
 
-1. 新版本以 GitHub Release 的形式发布，包含签名后的安装包与 `latest.json` 更新清单；
-2. 应用启动后会在后台检查更新，也可以点击顶栏的「检查更新」手动检查；
-3. 检测到新版本后会显示版本说明，确认后自动下载并校验签名，安装完成后自动重启到新版本。
+1. 从 Release 附件下载 `VB-CABLE.zip`（或到 [vb-audio.com/Cable](https://vb-audio.com/Cable/) 下载）；
+2. 解压后进入 `VBCABLE_Driver_Pack46`（主虚拟声卡；`A`、`B` 为可选扩展通道），右键 `VBCABLE_Setup_x64.exe` 以管理员身份运行，点击 **Install Driver**；
+3. 安装完成后重启电脑，系统会多出 `CABLE Input`（播放）与 `CABLE Output`（录音）设备，即可在 Sound Patch 中使用。
+
+## 依赖
+
+**运行时依赖**
+
+- Windows 10 / 11 x64、WebView2 Runtime
+- VB-CABLE 驱动（仅使用虚拟声卡路由时需要，见上文）
+- 可选：兼容 OpenAI 接口的模型服务（仅 AI 助手需要）
+
+**构建依赖**
+
+- Rust stable（MSVC 工具链）、MSVC Build Tools 与 Windows SDK
+- Node.js 20+、Tauri CLI 2
+- 前端：Vue 3、Vue Flow、Vite、TypeScript
+- 后端 crates 见 [Cargo.toml](./Cargo.toml)，主要包含 `tauri`、`cpal`、`windows`、`nnnoiseless`、`freeverb`、`biquad`、`reqwest`、`tauri-plugin-updater`
 
 ## 快速开始
 
-1. 启动 Sound Patch，左侧「声卡菜单」会列出当前系统的播放 / 录制设备与虚拟声卡；
-2. 把声卡或插件拖到右侧画布，按住节点端子拖到另一个节点端子即可建立路由；
-3. 需要录音时，打开底部「音轨」面板，把声源接到「录音机」对应轨道端子（录音轨 / 通用轨），点击录音即可；
-4. 点击顶栏「AI 助手」可配置模型并开始对话；如需脚本控制，可使用 `sp` CLI 或 HTTP API。
+1. 启动 Sound Patch，左侧声卡菜单列出系统播放/录制设备与虚拟声卡；
+2. 把声卡或插件拖到画布，按住端子拖到另一端子即可建立路由；
+3. 打开底部「音轨」面板，把声源接到「录音机」端子后点击录音；
+4. 顶栏「AI 助手」可配置模型对话；如需脚本控制，使用 `sp` CLI 或本地 API（详见 [AI_API.md](./AI_API.md)、[SKILL.md](./SKILL.md)）。
 
 ## 内置插件
 
 | 插件 | 说明 |
 | --- | --- |
-| 音量控制 | 路由级增益，0–200% 可调 |
+| 音量 | 路由级增益，0–200% |
 | 降噪 | RNNoise 实时语音降噪 |
-| 混响 | Freeverb 空间混响，可调空间大小、阻尼、混响量 |
-| 均衡器 | 三段参数均衡（低/中/高频增益与中频频点、Q 值） |
-| 压缩器 | 动态范围压缩，可调阈值、压缩比、启动/释放时间与补偿增益 |
-
-## CLI 与本地 API
-
-应用运行后会在本地启动 HTTP API（`http://127.0.0.1:17650`），写操作需携带本机自动生成的 API Token。安装目录中的 `sp.exe` 封装了常用操作，例如：
-
-```bash
-sp health                 # 检查应用状态
-sp state                  # 查看路由、插件与端口
-sp route add <源> <目标>   # 添加路由
-sp mix list               # 查看所有 Mix 方案
-sp snapshot save <名称>    # 保存场景快照
-sp mcp                    # 以 MCP 服务方式运行
-```
-
-完整接口与用法见仓库中的 [AI_API.md](./AI_API.md)，AI 工具接入说明见 [SKILL.md](./SKILL.md)。
+| 混响 | Freeverb 空间混响 |
+| 均衡器 | 三段参数均衡，双击节点打开完整均衡器 |
+| 压缩器 | 阈值、压缩比、启动/释放与补偿增益 |
 
 ## 开发与构建
 
-环境要求：
-
-- Rust（stable 工具链，MSVC）
-- Node.js 20+
-- Tauri CLI 2（`cargo install tauri-cli --version "^2"`，或使用 `cargo tauri`）
-
 ```bash
-# 安装前端依赖
-cd frontend
-npm install
-
-# 开发模式
-npm run dev
-# 在项目根目录另开终端运行
-cargo tauri dev
-
-# 构建 Windows 安装包
-cargo tauri build
+cd frontend && npm install
+cd .. && cargo tauri dev      # 开发模式
+cargo tauri build             # 构建 Windows 安装包（target/release/bundle/nsis/）
 ```
 
-构建产物位于 `target/release/bundle/nsis/`，自动更新所需的签名文件与 `latest.json` 会随发布流程生成。
-
-### 发布新版本（自动更新）
-
-1. 更新 `Cargo.toml` 与 `tauri.conf.json` 中的版本号；
-2. 配置签名私钥环境变量后执行 `cargo tauri build`（需开启 `bundle.createUpdaterArtifacts`）；
-3. 创建对应版本的 GitHub Release，上传安装包、`.sig` 签名与 `latest.json`。
-
-## 目录结构
-
-```
-.
-├─ src/                 # Rust 后端：音频引擎、路由、插件、录音轨、AI 助手、HTTP API
-├─ src/bin/sp.rs        # sp 命令行工具
-├─ frontend/            # Vue 3 前端界面
-│  └─ src/
-│     ├─ App.vue        # 主界面
-│     ├─ components/    # 画布节点、插件图标、音轨面板
-│     ├─ composables/   # 音轨子系统状态
-│     └─ lib/           # 离线渲染导出、插件模板等
-├─ capabilities/        # Tauri 权限配置
-├─ icons/               # 应用图标
-├─ tauri.conf.json      # Tauri 应用与打包配置
-└─ installer-hooks.nsh  # NSIS 安装钩子（安装 AI 使用文档）
-```
+发布新版本时更新 `Cargo.toml` 与 `tauri.conf.json` 的版本号，配置签名私钥后执行 `cargo tauri build`，将安装包、`.sig` 签名与 `latest.json` 上传到对应 GitHub Release。
 
 ## 数据目录
 
-应用配置与状态保存在 `%APPDATA%\sound-mixer`（路由、插件、Mix、场景快照、录音临时文件与 AI 配置等），卸载应用不会删除该目录。
+配置与状态保存在 `%APPDATA%\sound-mixer`（路由、插件、Mix、快照、录音临时文件与 AI 配置等），卸载不会删除。
 
 ## 许可
 
